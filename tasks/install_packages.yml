@@ -1,0 +1,9 @@
+---
+- name: Installer les packages système de base (AlmaLinux 9.7+)
+  ansible.builtin.dnf:
+    name: "{{ system_packages }}"
+    state: present
+
+- name: Afficher le résultat de l'installation des packages
+  ansible.builtin.debug:
+    msg: "Packages système installés avec succès"

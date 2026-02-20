@@ -1,0 +1,7 @@
+ansible==8.6.0
+molecule==6.0.3
+molecule-plugins[docker]==23.5.3
+requests<2.32
+ansible-lint==6.22.2
+yamllint==1.33.0
+pytest-testinfra==10.1.0

@@ -1,0 +1,62 @@
+---
+- name: Créer le répertoire .ssh pour chaque utilisateur
+  ansible.builtin.file:
+    path: "/home/{{ item }}/.ssh"
+    state: directory
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    mode: '0700'
+  loop: "{{ ssh_users }}"
+
+- name: Générer une paire de clés SSH pour chaque utilisateur
+  community.crypto.openssh_keypair:
+    path: "/home/{{ item }}/.ssh/id_{{ ssh_key_type }}"
+    type: "{{ ssh_key_type }}"
+    size: "{{ ssh_key_size if ssh_key_type == 'rsa' else omit }}"
+    comment: "{{ item }}@{{ inventory_hostname }}"
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    mode: '0600'
+  loop: "{{ ssh_users }}"
+  register: ssh_keypairs
+
+- name: Récupérer les clés publiques de tous les utilisateurs
+  ansible.builtin.slurp:
+    src: "/home/{{ item }}/.ssh/id_{{ ssh_key_type }}.pub"
+  loop: "{{ ssh_users }}"
+  register: user_public_keys
+
+- name: Distribuer les clés publiques entre tous les hôtes pour chaque utilisateur
+  ansible.posix.authorized_key:
+    user: "{{ item.0.item }}"
+    key: >-
+      {{ hostvars[item.1].user_public_keys.results
+      | selectattr('item', 'equalto', item.0.item)
+      | map(attribute='content')
+      | first
+      | b64decode
+      | trim }}
+    state: present
+  loop: "{{ user_public_keys.results | product(groups['all']) | list }}"
+  when:
+    - ssh_distribute_keys | bool
+    - item.1 != inventory_hostname
+
+- name: Configurer SSH pour désactiver la vérification stricte des clés d'hôte
+  ansible.builtin.blockinfile:
+    path: /etc/ssh/ssh_config
+    block: |
+      Host *
+          StrictHostKeyChecking no
+          UserKnownHostsFile=/dev/null
+    marker: "# {mark} BLOC GÉRÉ PAR ANSIBLE - CONFIG SSH"
+    create: yes
+    mode: '0644'
+
+- name: Afficher le résultat de la configuration SSH
+  ansible.builtin.debug:
+    msg:
+      - "Clés SSH générées et distribuées avec succès"
+      - "Type de clé: {{ ssh_key_type }}"
+      - "Utilisateurs configurés: {{ ssh_users | join(', ') }}"
+      - "Nombre d'hôtes configurés: {{ groups['all'] | length }}"

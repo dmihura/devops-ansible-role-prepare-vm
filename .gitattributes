@@ -1,0 +1,18 @@
+# Git attributes for cross-platform compatibility
+* text=auto
+
+# Scripts should always use LF line endings
+*.sh text eol=lf
+
+# Ensure CA files are treated as binary
+*.pem binary
+*.key binary
+*.crt binary
+
+# Ansible files
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Documentation
+*.md text eol=lf
+README* text eol=lf

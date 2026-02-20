@@ -1,0 +1,3 @@
+---
+# Variables internes
+_config_timestamp: "{{ ansible_date_time.epoch }}"

@@ -1,0 +1,109 @@
+---
+dependency:
+  name: "galaxy"
+  options:
+    ignore-certs: true
+
+driver:
+  name: docker
+
+platforms:
+  - name: runner-01
+    image: almalinux:9.7
+    pre_build_image: true
+    privileged: true
+    networks:
+      - name: molecule-network
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /tmp
+    capabilities:
+      - SYS_ADMIN
+    groups:
+      - target_hosts_group
+
+  - name: runner-02
+    image: almalinux:9.7
+    pre_build_image: true
+    privileged: true
+    networks:
+      - name: molecule-network
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /tmp
+    capabilities:
+      - SYS_ADMIN
+    groups:
+      - target_hosts_group
+
+  - name: runner-03
+    image: almalinux:9.7
+    pre_build_image: true
+    privileged: true
+    networks:
+      - name: molecule-network
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /tmp
+    capabilities:
+      - SYS_ADMIN
+    groups:
+      - target_hosts_group
+
+  - name: runner-04
+    image: almalinux:9.7
+    pre_build_image: true
+    privileged: true
+    networks:
+      - name: molecule-network
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    tmpfs:
+      - /run
+      - /tmp
+    capabilities:
+      - SYS_ADMIN
+    groups:
+      - target_hosts_group
+
+provisioner:
+  name: "ansible"
+  inventory:
+    links:
+      hosts: "../../inventories/tests/hosts.yml"
+      group_vars: "../../inventories/tests/group_vars"
+      host_vars: "../../inventories/tests/host_vars"
+  config_options:
+    defaults:
+      gathering: explicit
+  options:
+    extra-vars: "@./../../inventories/tests/extra_vars.yml"
+  log: true
+  env:
+    ANSIBLE_CONFIG: "../../.ansible.cfg"
+    ANSIBLE_FORCE_COLOR: "true"
+    MOLECULE_NOLOG: 0
+    MOLECULE_DESTROY: "never"
+    MOLECULE_DEBUG: 0
+    ANSIBLE_VERBOSITY: 0
+
+verifier:
+  name: ansible
+
+scenario:
+  name: "default"
+  test_sequence:
+    - "destroy"
+    - "syntax"
+    - "dependency"
+    - "create"
+    - "prepare"
+    - "converge"
+    - "verify"
+    - "destroy"

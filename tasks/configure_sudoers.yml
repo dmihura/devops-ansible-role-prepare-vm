@@ -1,0 +1,45 @@
+---
+- name: Normaliser la liste sudoers_users (supporter format simple et dictionnaire)
+  ansible.builtin.set_fact:
+    normalized_sudoers_users: >-
+      {{ normalized_sudoers_users
+      | default([]) + [item is string
+      | ternary({'name': item, 'nopasswd': true}, item)] }}
+  loop: "{{ sudoers_users }}"
+
+- name: Vérifier que les utilisateurs existent
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ item.name }}"
+  loop: "{{ normalized_sudoers_users }}"
+  register: sudoers_user_check
+  failed_when: false
+
+- name: Afficher les utilisateurs introuvables
+  ansible.builtin.debug:
+    msg: "ATTENTION: L'utilisateur {{ item.item.name }} n'existe pas sur le système"
+  loop: "{{ sudoers_user_check.results }}"
+  when: item.failed | default(false)
+
+- name: Créer le répertoire sudoers.d s'il n'existe pas
+  ansible.builtin.file:
+    path: /etc/sudoers.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0750'
+
+- name: Ajouter les utilisateurs aux sudoers
+  ansible.builtin.template:
+    src: sudoers.j2
+    dest: "/etc/sudoers.d/{{ item.item.name }}"
+    owner: root
+    group: root
+    mode: '0440'
+    validate: 'visudo -cf %s'
+  loop: "{{ sudoers_user_check.results }}"
+  when: not (item.failed | default(false))
+
+- name: Afficher le résultat
+  ansible.builtin.debug:
+    msg: "Utilisateurs ajoutés aux sudoers: {{ normalized_sudoers_users | map(attribute='name') | join(', ') }}"

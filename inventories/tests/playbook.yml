@@ -1,0 +1,20 @@
+---
+- name: "Préparer le socle système pour les VMs"
+  hosts: "{{ target_hosts | default([]) }}"
+  become: true
+  tasks:
+    - name: "Inclure le rôle dmihura.prepare_vm pour préparer le socle système"
+      tags:
+        - "dmihura.prepare_vm"
+      vars:
+        ssh_users:
+          - "user1"
+          - "user2"
+        sudoers_users:
+          - name: "user1"
+            nopasswd: true
+          - name: "user2"
+            nopasswd: true
+        ssh_distribute_keys: true
+      ansible.builtin.include_role:
+        name: "dmihura.prepare_vm"

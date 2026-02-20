@@ -1,0 +1,38 @@
+# Ansible
+*.retry
+.ansible/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Generated certificates (except CA)
+generated/
+temp/
+*.csr
+*.crt
+*.pem
+!custom-ca/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+ansible_env/
+
+# Molecule
+.molecule/
+.cache/
+# Credentials locaux (non versionnés)
+inventories/*/group_vars/local_credentials.yml
+inventories/*/local_credentials.yml
+inventories/*/local.yml

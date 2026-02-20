@@ -1,0 +1,73 @@
+---
+- name: Préparation des VMs
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Vérifier que Python3 est installé
+      raw: python3 --version
+      register: python_check
+      changed_when: false
+      failed_when: false
+
+    - name: Installer Python3 si nécessaire
+      raw: dnf install -y python3
+      when: python_check.rc != 0
+      changed_when: false
+
+    - name: Installer sudo
+      raw: dnf install -y sudo
+      changed_when: false
+
+    - name: Installer OpenSSH server et client
+      raw: dnf install -y openssh-server openssh-clients
+      changed_when: false
+
+- name: Configurer SSH
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Générer les clés SSH d'hôte
+      ansible.builtin.command: ssh-keygen -A
+      args:
+        creates: /etc/ssh/ssh_host_rsa_key
+    - name: Démarrer le service SSH
+      ansible.builtin.command: /usr/sbin/sshd
+      args:
+        creates: /var/run/sshd.pid
+      changed_when: false
+
+- name: Créer les utilisateurs
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Créer les utilisateurs devops
+      ansible.builtin.user:
+        name: "{{ item }}"
+        state: present
+        create_home: yes
+        shell: /bin/bash
+      loop:
+        - devops1
+        - devops2
+        - developpeur1
+        - developpeur2
+
+    - name: Créer le répertoire sudoers.d s'il n'existe pas
+      ansible.builtin.file:
+        path: /etc/sudoers.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+
+    - name: Ajouter devops1 et devops2 aux sudoers
+      ansible.builtin.copy:
+        content: "{{ item }} ALL=(ALL) NOPASSWD: ALL\n"
+        dest: "/etc/sudoers.d/{{ item }}"
+        owner: root
+        group: root
+        mode: '0440'
+        validate: 'visudo -cf %s'
+      loop:
+        - devops1
+        - devops2

@@ -1,0 +1,49 @@
+---
+- name: Vérifier que la distribution est AlmaLinux
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution == "AlmaLinux"
+    fail_msg: "Ce rôle supporte uniquement AlmaLinux (version 9.7 ou supérieure)"
+    success_msg: "Distribution {{ ansible_distribution }} {{ ansible_distribution_version }} détectée"
+  tags:
+    - configure
+    - validation
+
+- name: Vérifier que la version est 9.7 ou supérieure
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution_major_version | int >= 9
+      - ansible_distribution_version is version('9.7', '>=')
+    fail_msg: |
+      "Ce rôle nécessite AlmaLinux version 9.7 ou supérieure
+      (version détectée: {{ ansible_distribution_version }})"
+    success_msg: "Version AlmaLinux {{ ansible_distribution_version }} supportée"
+  tags:
+    - configure
+    - validation
+
+- name: Installer les packages système de base
+  ansible.builtin.include_tasks: install_packages.yml
+  tags:
+    - configure
+    - packages
+
+- name: Générer et distribuer les clés SSH
+  ansible.builtin.include_tasks: configure_ssh.yml
+  when: ssh_users | length > 0
+  tags:
+    - configure
+    - ssh
+
+- name: Configurer les sudoers
+  ansible.builtin.include_tasks: configure_sudoers.yml
+  when: sudoers_users | length > 0
+  tags:
+    - configure
+    - sudoers
+
+- name: Nettoyer les fichiers temporaires
+  ansible.builtin.include_tasks: cleanup.yml
+  tags:
+    - configure
+    - cleanup

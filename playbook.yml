@@ -1,0 +1,6 @@
+---
+- name: Préparer le socle système des VMs
+  hosts: target_hosts
+  become: true
+  roles:
+    - role: .

@@ -1,0 +1,7 @@
+---
+- name: Convergence
+  tags:
+    - dmihura.prepare_vm
+  vars:
+    target_hosts: "local"
+  ansible.builtin.import_playbook: "../../inventories/tests/playbook.yml"

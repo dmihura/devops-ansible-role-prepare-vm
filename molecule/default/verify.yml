@@ -1,0 +1,101 @@
+---
+- name: Vérification de la configuration
+  hosts: all
+  gather_facts: true
+
+  tasks:
+    - name: Vérifier les fichiers sudoers pour devops1 et devops2
+      ansible.builtin.stat:
+        path: "/etc/sudoers.d/{{ item }}"
+      register: sudoers_files
+      loop:
+        - devops1
+        - devops2
+
+    - name: Vérifier l'existence et les permissions des fichiers sudoers
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.mode == '0440'
+        fail_msg: "Le fichier sudoers pour {{ item.item }} n'existe pas ou a des permissions incorrectes"
+        success_msg: "✓ Le fichier sudoers pour {{ item.item }} existe avec les bonnes permissions"
+      loop: "{{ sudoers_files.results }}"
+
+    - name: Vérifier que les clés SSH ont été générées pour les utilisateurs
+      ansible.builtin.stat:
+        path: "/home/{{ item }}/.ssh/id_ed25519"
+      register: ssh_keys
+      loop:
+        - devops1
+        - devops2
+
+    - name: Vérifier l'existence des clés SSH utilisateurs
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.mode == '0600'
+        fail_msg: "La clé SSH pour {{ item.item }} n'existe pas ou a des permissions incorrectes"
+        success_msg: "✓ La clé SSH pour {{ item.item }} a été générée avec les bonnes permissions"
+      loop: "{{ ssh_keys.results }}"
+
+    - name: Vérifier que les fichiers authorized_keys existent
+      ansible.builtin.stat:
+        path: "/home/{{ item }}/.ssh/authorized_keys"
+      register: authorized_keys_files
+      loop:
+        - devops1
+        - devops2
+
+    - name: Vérifier l'existence des fichiers authorized_keys
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+        fail_msg: "Le fichier authorized_keys pour {{ item.item }} n'existe pas"
+        success_msg: "✓ Le fichier authorized_keys pour {{ item.item }} existe"
+      loop: "{{ authorized_keys_files.results }}"
+
+    - name: Vérifier que les packages système sont installés
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Vérifier l'installation des packages requis
+      ansible.builtin.assert:
+        that:
+          - "'wget' in ansible_facts.packages"
+          - "'git' in ansible_facts.packages"
+          - "'telnet' in ansible_facts.packages"
+          - "'vim-enhanced' in ansible_facts.packages or 'vim' in ansible_facts.packages"
+          - "'net-tools' in ansible_facts.packages"
+          - "'bind-utils' in ansible_facts.packages"
+          - "'tar' in ansible_facts.packages"
+          - "'unzip' in ansible_facts.packages"
+          - "'telnet' in ansible_facts.packages"
+          - "'nmap' in ansible_facts.packages"
+          - "'nano' in ansible_facts.packages"
+          - "'emacs' in ansible_facts.packages"
+        fail_msg: "Certains packages système requis ne sont pas installés"
+        success_msg: "✓ Tous les packages système requis sont installés"
+
+    - name: Afficher le résumé de vérification
+      ansible.builtin.debug:
+        msg:
+          - "=========================================="
+          - "✅ TOUS LES TESTS ONT RÉUSSI !"
+          - "=========================================="
+          - ""
+          - "📋 Vérifications effectuées :"
+          - "   ✓ Clés SSH générées et distribuées"
+          - "   ✓ Configuration SSH appliquée"
+          - "   ✓ Fichiers sudoers créés pour devops1 et devops2"
+          - "   ✓ Packages système installés"
+          - ""
+          - "👥 Utilisateurs configurés :"
+          - "   - devops1 (sudo)"
+          - "   - devops2 (sudo)"
+          - "   - developpeur1"
+          - "   - developpeur2"
+          - ""
+          - "🖥️  Informations système :"
+          - "   - Distribution : {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "   - Famille OS : {{ ansible_os_family }}"
+          - "=========================================="

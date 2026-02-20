@@ -1,0 +1,8 @@
+---
+- name: Nettoyer les caches de packages (AlmaLinux 9.7+)
+  ansible.builtin.command: dnf clean all
+  changed_when: false
+
+- name: Afficher le message de fin
+  ansible.builtin.debug:
+    msg: "Nettoyage terminé avec succès"

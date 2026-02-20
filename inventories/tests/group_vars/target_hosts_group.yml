@@ -1,0 +1,13 @@
+---
+# Variables pour le groupe target_hosts_group
+ssh_users:
+  - user1
+  - user2
+
+sudoers_users:
+  - name: user1
+    nopasswd: true
+  - name: user2
+    nopasswd: true
+
+ssh_distribute_keys: true

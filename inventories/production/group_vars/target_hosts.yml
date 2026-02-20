@@ -1,0 +1,19 @@
+---
+# Variables communes à tous les target hosts
+ssh_users:
+  - user1
+  - user2
+  - user3
+  - user4
+
+sudoers_users:
+  - name: user1
+    nopasswd: true
+  - name: user2
+    nopasswd: true
+  - name: user3
+    nopasswd: true
+  - name: user4
+    nopasswd: true
+
+ssh_distribute_keys: true

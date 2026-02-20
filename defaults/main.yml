@@ -1,0 +1,34 @@
+---
+# Configuration SSH
+ssh_key_type: "ed25519"
+ssh_key_size: 4096  # Pour RSA uniquement
+ssh_users: []  # Liste des utilisateurs pour SSH sans mot de passe
+ssh_distribute_keys: true
+
+# Configuration Sudoers
+# Format: Liste de dictionnaires avec 'name' et 'nopasswd' (optionnel, défaut: true)
+# Exemple:
+#   sudoers_users:
+#     - name: user1
+#       nopasswd: true
+#     - name: user2
+#       nopasswd: false
+#   Ou format simple (nopasswd par défaut):
+#   sudoers_users:
+#     - user1
+#     - user2
+sudoers_users: []
+
+# Configuration des packages système
+system_packages:
+  - wget
+  - git
+  - vim
+  - net-tools
+  - bind-utils
+  - tar
+  - unzip
+  - telnet
+  - nmap
+  - nano
+  - emacs

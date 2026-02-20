@@ -1,0 +1,3 @@
+# Géré par Ansible - Ne pas modifier manuellement
+# Utilisateur: {{ item.item.name }}
+{{ item.item.name }} ALL=(ALL) {% if item.item.nopasswd | default(true) %}NOPASSWD: {% endif %}ALL
